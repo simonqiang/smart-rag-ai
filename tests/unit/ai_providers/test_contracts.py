@@ -208,12 +208,14 @@ def test_http_error_never_leaks_response_body(stub_ollama) -> None:
 
 def test_connection_refused_is_unreachable() -> None:
     # Port 1 on loopback is closed; nothing listens there.
+    # On some hosts (notably Windows CI) the connect attempt times out instead
+    # of returning ECONNREFUSED, so either typed reason is acceptable.
     provider = _generation_provider("http://127.0.0.1:1", timeout=2)
 
     with pytest.raises(ProviderUnavailableError) as excinfo:
         provider.generate(GenerationRequest(prompt="q"))
 
-    assert excinfo.value.reason == "unreachable"
+    assert excinfo.value.reason in {"unreachable", "timeout"}
 
 
 def test_slow_host_times_out(stub_ollama) -> None:

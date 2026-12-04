@@ -18,14 +18,27 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - name: Install Tesseract OCR language packs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng \
+            tesseract-ocr-chi-sim tesseract-ocr-chi-tra tesseract-ocr-msa
       - name: Install Ollama with profile models
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
           ollama serve > /tmp/ollama.log 2>&1 &
+          for i in $(seq 1 30); do
+            if ollama list >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          ollama list >/dev/null
           ollama pull qwen3:8b
           ollama pull bge-m3
       - run: uv sync
@@ -45,6 +58,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: 22

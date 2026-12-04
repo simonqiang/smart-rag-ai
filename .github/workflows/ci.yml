@@ -15,10 +15,16 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - name: Install Tesseract OCR language packs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng \
+            tesseract-ocr-chi-sim tesseract-ocr-chi-tra tesseract-ocr-msa
       - run: uv sync
       - run: npm ci
       - run: docker compose up -d --wait postgres redis

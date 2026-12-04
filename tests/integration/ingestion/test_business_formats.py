@@ -713,7 +713,10 @@ def test_ocr_extracts_malay_text() -> None:
     doc = _image("image/png", "ms.png")
 
     text = " ".join(block.text for block in doc.blocks)
-    assert "Cuti tahunan" in text
+    # Tesseract version/DPI drift may drop the space in "Cuti tahunan".
+    compact = "".join(text.split())
+    assert "Cutitahunan" in compact
+    assert "kakitangan" in compact
     assert doc.blocks[0].language == "ms"
 
 
